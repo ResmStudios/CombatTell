@@ -1,5 +1,23 @@
 # Combat Tell
 
+Combat Tell displays damage and healing as particles whenever an entity takes damage or is healed.
+
+## Features
+
+### Damage & Heal Particles
+
+Shows a damage particle when an entity takes damage and a heal particle when it's healed. Choose which particles are shown with `particleDisplays`: `DAMAGE`, `HEAL`, or `DAMAGE_HEAL`.
+![preview]()
+
+### Distance Scaling
+
+Particles scale with distance, so they stay readable even at long range.
+![preview]()
+
+### Whitelist & Blacklist
+
+Restrict which entities show particles using a whitelist or blacklist. Both follow the pattern `namespace:mob_id`, for example `minecraft:skeleton`.
+
 ## Required Dependencies
 
 | Mod        |                    Modrinth                     |                              CurseForge                               |

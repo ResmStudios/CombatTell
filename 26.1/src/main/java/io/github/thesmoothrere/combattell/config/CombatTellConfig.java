@@ -18,7 +18,7 @@ public class CombatTellConfig implements ConfigApi {
     private final DoubleOption hitboxSafetyBuffer = new DoubleOption("hitboxSafetyBuffer", 0.42, 0.1, 5.0);
     private final DoubleOption maxSpreadSide = new DoubleOption("maxSpreadSide", 1.3, 0.5, 5.0);
     private final DoubleOption distanceFactor = new DoubleOption("distanceFactor", 0.15, 0.0, 5.0);
-    private final DoubleOption maxCeiling = new DoubleOption("maxCeiling", 5.0, 0.5, 5.0);
+    private final DoubleOption maxCeiling = new DoubleOption("maxCeiling", 5.0, 0.5, 25.0); // max scale multiply (5 times bigger)
     private final BooleanOption whitelistMode = new BooleanOption("whitelistMode", false);
     private final ListStringOption whitelist = new ListStringOption("whitelist");
     private final ListStringOption blacklist = new ListStringOption("blacklist");
