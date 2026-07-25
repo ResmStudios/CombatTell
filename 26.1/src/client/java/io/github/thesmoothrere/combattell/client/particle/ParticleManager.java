@@ -28,7 +28,6 @@ public final class ParticleManager {
     }
 
     private static final CombatTellConfig CONFIG = ConfigManager.get(CombatTellConfig.class);
-    private static final ParticleConfig CONFIG_SCRATCHPAD = new ParticleConfig();
 
     private static final int DAMAGE_COLOR = 0xFF0000; // default hard color: red
     private static final int HEAL_COLOR = 0x00FF00; // default hard color: green
@@ -165,21 +164,24 @@ public final class ParticleManager {
 
     private static void spawnTextParticle(LivingEntity entity, String health, int color, Vec3 spawnPos, float initialScale, Minecraft minecraft) {
         DoubleOption particleLifetime = CONFIG.particleLifetime();
-        CONFIG_SCRATCHPAD.set(
-                health,
-                initialScale,
-                color,
-                TimeUtils.secondsToTicks(particleLifetime.getValue(), particleLifetime.getDefaultValue()),
-                CONFIG.particleRiseSpeed().getValue()
-        );
+        int lifetimeTicks = TimeUtils.secondsToTicks(particleLifetime.getValue(), particleLifetime.getDefaultValue());
+        double riseSpeed = CONFIG.particleRiseSpeed().getValue();
 
-        TextParticle particle = new TextParticle(
-                (ClientLevel) entity.level(),
-                spawnPos,
-                Vec3.ZERO,
-                CONFIG_SCRATCHPAD
-        ).setDistanceFactor(CONFIG.distanceFactor().getValue().floatValue()
-        ).setMaxCeiling(CONFIG.maxCeiling().getValue().floatValue());
+        float distanceFactor = CONFIG.distanceFactor().getValue().floatValue();
+        float maxCeiling = CONFIG.maxCeiling().getValue().floatValue();
+
+        TextParticle particle = new TextParticle.Builder()
+                .level((ClientLevel) entity.level())
+                .position(spawnPos)
+                .velocity(Vec3.ZERO)
+                .text(health)
+                .color(color)
+                .initialScale(initialScale)
+                .lifetimeTicks(lifetimeTicks)
+                .riseSpeed(riseSpeed)
+                .distanceFactor(distanceFactor)
+                .maxCeiling(maxCeiling)
+                .build();
 
         PARTICLES.add(particle);
         minecraft.particleEngine.add(particle);

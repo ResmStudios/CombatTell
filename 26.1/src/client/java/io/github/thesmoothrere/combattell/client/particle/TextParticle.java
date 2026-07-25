@@ -14,6 +14,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 
+import java.util.Objects;
+
 @Environment(EnvType.CLIENT)
 public class TextParticle extends Particle {
     private final FormattedCharSequence formattedText;
@@ -21,33 +23,32 @@ public class TextParticle extends Particle {
     private final float initialScale;
     private final int color;
     private final double riseSpeed;
-    private float distanceFactor = 0.15F;
-    private float maxCeiling = 5.0F;
+    private final float distanceFactor;
+    private final float maxCeiling;
 
-    public TextParticle(ClientLevel clientLevel, Vec3 pos, Vec3 velocity, ParticleConfig data) {
+    private TextParticle(ClientLevel clientLevel, Vec3 pos, Vec3 velocity, Builder builder) {
         super(clientLevel, pos.x, pos.y, pos.z, velocity.x, velocity.y, velocity.z);
 
-        // Cache visual text structures immediately to preserve CPU cycles during rendering
         Font font = Minecraft.getInstance().font;
-        this.formattedText = Component.literal(data.health()).getVisualOrderText();
+        this.formattedText = Component.literal(builder.text).getVisualOrderText();
         this.textWidth = font.width(this.formattedText);
 
-        this.initialScale = data.initialScale();
-        this.color = data.color();
+        this.initialScale = builder.initialScale;
+        this.color = builder.color;
         this.gravity = 0.0F;
-        this.lifetime = data.lifetimeTicks();
-        this.riseSpeed = data.riseSpeed();
+        this.lifetime = builder.lifetimeTicks;
+        this.riseSpeed = builder.riseSpeed;
+        this.distanceFactor = builder.distanceFactor;
+        this.maxCeiling = builder.maxCeiling;
     }
 
     public void extract(TextParticleRenderState state, Camera camera, float partialTickTime) {
         Vec3 cameraPos = camera.position();
 
-        // Linearly interpolate positions between ticks for high refresh rate monitors
         float x = (float) (Mth.lerp(partialTickTime, this.xo, this.x) - cameraPos.x());
         float y = (float) (Mth.lerp(partialTickTime, this.yo, this.y) - cameraPos.y());
         float z = (float) (Mth.lerp(partialTickTime, this.zo, this.z) - cameraPos.z());
 
-        // Animate alpha fading out over the particle's lifetime
         float currentAlpha = 1.0f - ((float) this.age / (float) this.lifetime);
         currentAlpha = Mth.clamp(currentAlpha, 0.0f, 1.0f);
 
@@ -55,20 +56,17 @@ public class TextParticle extends Particle {
         int rgb = this.color & 0x00FFFFFF;
         int argbWithAlpha = packedAlpha | rgb;
 
-        // Package the active snapshot into the state collector
-        state.setDistanceFactor(distanceFactor)
-                .setMaxCeiling(maxCeiling)
+        state.distanceFactor(this.distanceFactor)
+                .maxCeiling(this.maxCeiling)
                 .add(this.formattedText, this.textWidth, x, y, z, argbWithAlpha, this.initialScale);
     }
 
     @Override
     public void tick() {
-        // Save the previous position snapshots before updating
         this.xo = this.x;
         this.yo = this.y;
         this.zo = this.z;
 
-        // Fade away over age
         if (this.age++ >= this.lifetime) {
             this.remove();
             return;
@@ -82,33 +80,88 @@ public class TextParticle extends Particle {
         return TextParticleRenderType.TEXT;
     }
 
-    public double getX() {
-        return this.x;
-    }
+    public double getX() { return this.x; }
+    public double getY() { return this.y; }
+    public double getZ() { return this.z; }
 
-    public double getY() {
-        return this.y;
-    }
+    // --- Static Builder Class with no-arg constructor ---
+    public static class Builder {
+        private ClientLevel level;
+        private Vec3 pos;
+        private Vec3 velocity;
+        private String text;
+        private Integer color; // Using wrapper to easily check if it was set
 
-    public double getZ() {
-        return this.z;
-    }
+        // Defaults for optional properties
+        private float initialScale = 1.0F;
+        private int lifetimeTicks = 30;
+        private double riseSpeed = 0.02D;
+        private float distanceFactor = 0.15F;
+        private float maxCeiling = 5.0F;
 
-    public float distanceFactor() {
-        return distanceFactor;
-    }
+        public Builder() {
+            // empty, use builder pattern
+        }
 
-    public TextParticle setDistanceFactor(float distanceFactor) {
-        this.distanceFactor = distanceFactor;
-        return this;
-    }
+        public Builder level(ClientLevel level) {
+            this.level = level;
+            return this;
+        }
 
-    public float maxCeiling() {
-        return maxCeiling;
-    }
+        public Builder position(Vec3 pos) {
+            this.pos = pos;
+            return this;
+        }
 
-    public TextParticle setMaxCeiling(float maxCeiling) {
-        this.maxCeiling = maxCeiling;
-        return this;
+        public Builder velocity(Vec3 velocity) {
+            this.velocity = velocity;
+            return this;
+        }
+
+        public Builder text(String text) {
+            this.text = text;
+            return this;
+        }
+
+        public Builder color(int color) {
+            this.color = color;
+            return this;
+        }
+
+        public Builder initialScale(float initialScale) {
+            this.initialScale = initialScale;
+            return this;
+        }
+
+        public Builder lifetimeTicks(int lifetimeTicks) {
+            this.lifetimeTicks = lifetimeTicks;
+            return this;
+        }
+
+        public Builder riseSpeed(double riseSpeed) {
+            this.riseSpeed = riseSpeed;
+            return this;
+        }
+
+        public Builder distanceFactor(float distanceFactor) {
+            this.distanceFactor = distanceFactor;
+            return this;
+        }
+
+        public Builder maxCeiling(float maxCeiling) {
+            this.maxCeiling = maxCeiling;
+            return this;
+        }
+
+        public TextParticle build() {
+            // Fail fast if required engine properties are missing
+            Objects.requireNonNull(level, "ClientLevel cannot be null");
+            Objects.requireNonNull(pos, "Position Vec3 cannot be null");
+            Objects.requireNonNull(velocity, "Velocity Vec3 cannot be null");
+            Objects.requireNonNull(text, "Text content cannot be null");
+            Objects.requireNonNull(color, "Text color must be declared");
+
+            return new TextParticle(this.level, this.pos, this.velocity, this);
+        }
     }
 }

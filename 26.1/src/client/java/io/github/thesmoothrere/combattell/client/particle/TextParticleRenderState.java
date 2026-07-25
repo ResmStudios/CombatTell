@@ -121,27 +121,19 @@ public class TextParticleRenderState implements ParticleGroupRenderState {
         this.colorValues = Arrays.copyOf(this.colorValues, this.capacity);
     }
 
-    private static float scaleBasedDistanceFactor(float x, float y, float z, float initialScale) {
+    private float scaleBasedDistanceFactor(float x, float y, float z, float initialScale) {
         float currentDistance = Mth.sqrt(x * x + y * y + z * z);
-        float distanceMultiplier = initialScale + (currentDistance * 0.15F);
-        float clampedDistanceScale = Mth.clamp(distanceMultiplier, 1.0F, 5.0F);
+        float distanceMultiplier = initialScale + (currentDistance * distanceFactor);
+        float clampedDistanceScale = Mth.clamp(distanceMultiplier, 1.0F, maxCeiling);
         return initialScale * clampedDistanceScale;
     }
 
-    public float distanceFactor() {
-        return distanceFactor;
-    }
-
-    public TextParticleRenderState setDistanceFactor(float distanceFactor) {
+    public TextParticleRenderState distanceFactor(float distanceFactor) {
         this.distanceFactor = distanceFactor;
         return this;
     }
 
-    public float maxCeiling() {
-        return maxCeiling;
-    }
-
-    public TextParticleRenderState setMaxCeiling(float maxCeiling) {
+    public TextParticleRenderState maxCeiling(float maxCeiling) {
         this.maxCeiling = maxCeiling;
         return this;
     }
