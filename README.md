@@ -7,12 +7,14 @@ Combat Tell displays damage and healing as particles whenever an entity takes da
 ### Damage & Heal Particles
 
 Shows a damage particle when an entity takes damage and a heal particle when it's healed. Choose which particles are shown with `particleDisplays`: `DAMAGE`, `HEAL`, or `DAMAGE_HEAL`.
-![preview]()
+
+![damage_heal_close](https://raw.githubusercontent.com/TheSmoothRere/CombatTell/refs/heads/main/assets/damage_heal_close.gif)
 
 ### Distance Scaling
 
 Particles scale with distance, so they stay readable even at long range.
-![preview]()
+
+![damage_heal_range](https://raw.githubusercontent.com/TheSmoothRere/CombatTell/refs/heads/main/assets/damage_heal_range.gif)
 
 ### Whitelist & Blacklist
 
