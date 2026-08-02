@@ -125,7 +125,7 @@ public final class ParticleManager {
         double baseHeightOffset = bbHeight * CONFIG.torsoHeightMultiplier().getValue();
 
         // 2. Compute the vector pointing from the entity to the player's camera
-        Vec3 vanillaCam = minecraft.gameRenderer.getMainCamera().position();
+        Vec3 vanillaCam = minecraft.gameRenderer.mainCamera().position();
         Vec3 vanillaEnt = entity.position();
 
         camPos.set(vanillaCam.x, vanillaCam.y, vanillaCam.z);

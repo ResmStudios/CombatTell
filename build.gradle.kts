@@ -58,12 +58,14 @@ repositories {
     }
 }
 
+val relibVersion = "8Rs5DU7P"
+
 dependencies {
     minecraft("com.mojang:minecraft:$minecraftVersion")
     implementation(libs.fabric.loader)
 
     implementation("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
-    implementation("maven.modrinth:pXciMYpV:RDyihKHr") // ReLib version 0.1.1+26.1
+    implementation("maven.modrinth:pXciMYpV:$relibVersion") // ReLib version 0.2.1+26.1
 }
 
 tasks.processResources {
@@ -112,7 +114,7 @@ modPublisher {
     version = mcModVersion
     releaseType = modReleaseType
     changelog = rootProject.file("changelogs/v$mcModVersion.md").readText()
-    versions = listOf("26.1", "26.1.1", "26.1.2")
+    versions = listOf("26.2")
     loaders = listOf("fabric")
     environment = EnvType.CLIENT
     file.set(file("build/libs/$modId-$mcModVersion.jar"))

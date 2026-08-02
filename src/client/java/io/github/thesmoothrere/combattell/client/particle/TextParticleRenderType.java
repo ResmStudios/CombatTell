@@ -7,5 +7,5 @@ public final class TextParticleRenderType {
         /* This utility class should not be instantiated */
     }
 
-    public static final ParticleRenderType TEXT = new ParticleRenderType("text");
+    public static final ParticleRenderType TEXT = new ParticleRenderType("text", "t");
 }
