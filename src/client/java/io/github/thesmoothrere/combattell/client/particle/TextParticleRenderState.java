@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import org.joml.Matrix4fc;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Arrays;
@@ -90,8 +91,8 @@ public class TextParticleRenderState implements ParticleGroupRenderState {
                 float dynamicScale = scaleBasedDistanceFactor(x, y, z, initialScale);
 
                 // 3. Precision camera tracking billboarding
-                poseStack.mulPose(Axis.YP.rotationDegrees(-camera.yRot));
-                poseStack.mulPose(Axis.XP.rotationDegrees(camera.xRot));
+                poseStack.rotateDegrees(Axis.YP, -camera.yRot);
+                poseStack.rotateDegrees(Axis.XP, camera.xRot);
                 poseStack.scale(-dynamicScale, -dynamicScale, dynamicScale);
 
                 float xOffset = -width / 2.0F;
