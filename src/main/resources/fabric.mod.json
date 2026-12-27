@@ -35,7 +35,7 @@
   "depends": {
     "minecraft": ">=${minecraftVersion}",
     "java": "~${javaVersion}",
-    "relib": ">=0.1.1+26.1",
+    "relib": ">=0.2.2+26.4",
     "fabric-api": ">=${fabricApiVersion}"
   }
 }

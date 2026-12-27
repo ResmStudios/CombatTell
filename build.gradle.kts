@@ -3,6 +3,8 @@ import io.github.thesmoothrere.modpublisher.core.EnvType
 plugins {
     alias(libs.plugins.fabric.loom)
     id("mod-publisher")
+    `maven-publish`
+//    signing
 }
 
 fun prop(name: String): String {
@@ -27,6 +29,7 @@ val curseforgeId = prop("curseforgeId")
 
 val mcModVersion = "$modVersion+$minecraftVersion"
 version = mcModVersion
+group = prop("mavenGroup")
 
 base {
     archivesName.set(modId)
@@ -41,6 +44,13 @@ loom {
             sourceSet(sourceSets.getByName("client"))
         }
     }
+
+    runs {
+        named("client") {
+            client()
+            generateRunConfig.set(true)
+        }
+    }
 }
 
 repositories {
@@ -51,21 +61,18 @@ repositories {
                 url = uri("https://api.modrinth.com/maven")
             }
         }
-        // forRepositories(fg.repository) // Uncomment when using ForgeGradle
         filter {
             includeGroup("maven.modrinth")
         }
     }
 }
 
-val relibVersion = "8Rs5DU7P"
-
 dependencies {
     minecraft("com.mojang:minecraft:$minecraftVersion")
     implementation(libs.fabric.loader)
 
     implementation("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
-    implementation("maven.modrinth:pXciMYpV:$relibVersion") // ReLib version 0.2.1+26.1
+    implementation("maven.modrinth:pXciMYpV:Dq628mPE") // ReLib version 0.2.2+26.4
 }
 
 tasks.processResources {
@@ -114,7 +121,7 @@ modPublisher {
     version = mcModVersion
     releaseType = modReleaseType
     changelog = rootProject.file("changelogs/v$mcModVersion.md").readText()
-    versions = listOf("26.2")
+    versions = listOf("26.4")
     loaders = listOf("fabric")
     environment = EnvType.CLIENT
     file.set(file("build/libs/$modId-$mcModVersion.jar"))
@@ -139,3 +146,66 @@ modPublisher {
         }
     }
 }
+
+publishing {
+    publications {
+        create<MavenPublication>("mavenJava") {
+            groupId = project.group.toString()
+            artifactId = modId
+            version = mcModVersion
+
+            from(components["java"])
+
+            // Maven Central requires comprehensive POM metadata
+            val repoName = modName.replace(" ", "")
+            pom {
+                name.set(modName)
+                description.set(modDescription)
+                url.set("https://github.com/$modAuthor/$repoName")
+
+                licenses {
+                    license {
+                        name.set(modLicense)
+                        url.set("https://www.gnu.org/licenses/gpl-3.0.html")
+                        distribution.set("repo")
+                    }
+                }
+                developers {
+                    developer {
+                        id.set(modAuthor)
+                        name.set("Rere")
+                    }
+                }
+                scm {
+                    connection.set("scm:git:git://github.com/$modAuthor/$repoName.git")
+                    developerConnection.set("scm:git:ssh://github.com/$modAuthor/$repoName.git")
+                    url.set("https://github.com/$modAuthor/$repoName")
+                }
+            }
+        }
+    }
+
+    /*repositories {
+        maven {
+            name = "Sonatype"
+            url = uri("https://central.sonatype.com/service/local/staging/deploy/maven2/")
+            credentials {
+                username = project.findProperty("sonatypeUsername")?.toString()
+                password = project.findProperty("sonatypePassword")?.toString()
+            }
+        }
+    }*/
+}
+
+/*signing {
+    val tasksToRun = gradle.startParameter.taskNames
+    if (tasksToRun.any { it.contains("publish") }) {
+        val pgpKey = System.getenv("SIGNING_KEY") ?: project.findProperty("signing.key")?.toString()
+        val pgpPassword = System.getenv("SIGNING_PASSWORD") ?: project.findProperty("signing.password")?.toString()
+
+        if (pgpKey != null && pgpPassword != null) {
+            useInMemoryPgpKeys(pgpKey, pgpPassword)
+            sign(publishing.publications["mavenJava"])
+        }
+    }
+}*/

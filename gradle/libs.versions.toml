@@ -1,6 +1,6 @@
 [versions]
-loomVersion="1.17-SNAPSHOT"
-loaderVersion="0.19.4"
+loomVersion="1.20-SNAPSHOT"
+loaderVersion="0.20.1"
 
 [plugins]
 fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "loomVersion" }

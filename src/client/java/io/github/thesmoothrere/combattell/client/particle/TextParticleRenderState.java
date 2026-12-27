@@ -125,7 +125,7 @@ public class TextParticleRenderState implements ParticleGroupRenderState {
     private float scaleBasedDistanceFactor(float x, float y, float z, float initialScale) {
         float currentDistance = Mth.sqrt(x * x + y * y + z * z);
         float distanceMultiplier = initialScale + (currentDistance * distanceFactor);
-        float clampedDistanceScale = Mth.clamp(distanceMultiplier, 1.0F, maxCeiling);
+        float clampedDistanceScale = Math.clamp(distanceMultiplier, 1.0F, maxCeiling);
         return initialScale * clampedDistanceScale;
     }
 

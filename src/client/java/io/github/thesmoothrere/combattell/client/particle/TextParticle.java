@@ -50,7 +50,7 @@ public class TextParticle extends Particle {
         float z = (float) (Mth.lerp(partialTickTime, this.zo, this.z) - cameraPos.z());
 
         float currentAlpha = 1.0f - ((float) this.age / (float) this.lifetime);
-        currentAlpha = Mth.clamp(currentAlpha, 0.0f, 1.0f);
+        currentAlpha = Math.clamp(currentAlpha, 0.0f, 1.0f);
 
         int packedAlpha = (int) (currentAlpha * 255.0f) << 24;
         int rgb = this.color & 0x00FFFFFF;
